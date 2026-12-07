@@ -107,15 +107,11 @@
         if (puter?.kv) try { await puter.kv.del(key); } catch {}
       },
 
-      // AI Chat
+      // AI Chat — fleet door (Forge free-ai). Puter is only the last hop inside GrudgeAI.
       async chat(prompt, opts = {}) {
-        if (!puter?.ai) return '[Offline] Sign in to Puter for AI';
+        if (!window.GrudgeAI?.chat) return '[Offline] Fleet AI door is not loaded.';
         try {
-          const model = opts.model || 'gpt-4o-mini';
-          const msgs = Array.isArray(prompt) ? prompt : [{ role: 'user', content: prompt }];
-          if (opts.system) msgs.unshift({ role: 'system', content: opts.system });
-          const r = await puter.ai.chat(msgs, { model });
-          return typeof r === 'string' ? r : r?.message?.content || r?.content || String(r);
+          return await window.GrudgeAI.chat(prompt, opts);
         } catch (e) { return `[Error] ${e.message}`; }
       },
 
@@ -138,8 +134,12 @@
     // Auto-init
     GrudgeID.init();
   </script>
+  <script src="lib/grudge-ai.js"></script>
+  <script src="lib/grudge-id-login.js"></script>
+  <script>if (window.GrudgeIdLogin) GrudgeIdLogin.captureFromUrl();</script>
   <script src="lib/production-ssot.js"></script>
   <script src="lib/fleet-registry.js"></script>
+  <script src="lib/os-managers.js"></script>
   <script src="lib/forge-cloud-bridge.js"></script>
   <script src="lib/icon-generator.js"></script>
   <script src="lib/agent-registry.js"></script>
@@ -157,7 +157,7 @@
   <link rel="stylesheet" href="styles/grudge-cloud.css">
   <link rel="stylesheet" href="styles/system-apps.css">
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700&family=Rajdhani:wght@400;500;600;700&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Orbitron:wght@400;500;600;700&family=Rajdhani:wght@400;500;600;700&display=swap');
     
     :root {
       --bg-dark: #0a0a12;
@@ -182,7 +182,7 @@
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
     
     body {
-      font-family: 'Rajdhani', sans-serif;
+      font-family: 'Rajdhani', 'Segoe UI', sans-serif;
       background: #1a1a2e;
       color: var(--text);
       height: 100vh;
@@ -194,8 +194,8 @@
     
     #desktop-shell {
       position: relative;
-      width: calc(100vw - 40px);
-      height: calc(100vh - 40px);
+      width: min(1600px, calc(100vw - 40px));
+      height: min(1000px, calc(100vh - 40px));
       max-width: 1600px;
       max-height: 1000px;
       background: var(--bg-dark);
@@ -208,6 +208,16 @@
       overflow: hidden;
       display: flex;
       flex-direction: column;
+    }
+
+    @media (max-width: 720px) {
+      #desktop-shell {
+        width: 100vw;
+        height: 100dvh;
+        max-height: none;
+        border-radius: 0;
+        border-width: 0;
+      }
     }
     
     #desktop-shell::before {
@@ -417,6 +427,9 @@
     .taskbar-app-title {
       font-size: 13px;
       font-weight: 500;
+      max-width: 140px;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     
     #system-tray {
@@ -470,8 +483,11 @@
     
     .window {
       position: absolute;
-      min-width: 400px;
-      min-height: 300px;
+      min-width: min(400px, 100%);
+      max-width: 100%;
+      min-height: min(300px, 100%);
+      max-height: 100%;
+      container-type: inline-size;
       background: var(--bg-glass);
       backdrop-filter: blur(20px);
       border: 1px solid var(--border);
@@ -551,6 +567,7 @@
       padding: 0 12px;
       cursor: move;
       flex-shrink: 0;
+      min-width: 0;
     }
     
     .window-icon {
@@ -560,9 +577,13 @@
     
     .window-title {
       flex: 1;
+      min-width: 0;
       font-size: 14px;
       font-weight: 600;
-      font-family: 'Orbitron', sans-serif;
+      font-family: 'Orbitron', 'Segoe UI', sans-serif;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
     
     .window-controls {
@@ -587,6 +608,8 @@
     
     .window-content {
       flex: 1;
+      min-height: 0;
+      min-width: 0;
       overflow: auto;
       background: var(--bg-dark);
     }
@@ -668,7 +691,7 @@
       position: fixed;
       bottom: 66px;
       left: 12px;
-      width: 360px;
+      width: min(360px, calc(100vw - 24px));
       max-height: calc(100vh - 120px);
       background: rgba(10, 10, 18, 0.98);
       backdrop-filter: blur(24px);
@@ -4420,6 +4443,7 @@
       <div id="launcher-btn" data-testid="button-launcher"><img src="/grudgeos/assets/icons/cloudpilot-logo.png" alt="CloudPilot"></div>
       <div id="running-apps"></div>
       <div id="system-tray">
+        <div class="tray-icon" title="Grudge ID" id="tray-id" data-testid="tray-id" style="font-size:11px;font-weight:700;color:#e0b15a">ID</div>
         <div class="tray-icon" title="AI Operations" id="tray-brain" data-testid="tray-brain"><img src="/grudgeos/assets/icons/ai-brain.png" class="tray-img" alt="AI"></div>
         <div class="tray-icon" title="CloudPilot Chat" id="tray-robot" data-testid="tray-robot"><img src="/grudgeos/assets/icons/generated/ai-assistant.png" alt="AI" style="width:20px;height:20px;"></div>
         <div class="tray-icon" title="Activity" id="tray-activity" data-testid="tray-activity" onclick="toggleActivityBox()"><img src="/grudgeos/assets/icons/generated/cloud.png" alt="Activity" style="width:20px;height:20px;"></div>
@@ -5284,7 +5308,29 @@
       saveIconPositions();
     }
     
+    function syncFleetApps() {
+      const reg = window.GrudgeFleetRegistry;
+      if (!reg || typeof reg.getLiveApps !== 'function') return;
+      Object.entries(reg.getLiveApps()).forEach(([id, app]) => {
+        if (apps[id] || !app || app.aliasOf) return;
+        apps[id] = {
+          id: app.id,
+          name: app.name,
+          iconPath: app.iconPath,
+          color: app.color,
+          width: app.width,
+          height: app.height,
+          content: app.content,
+          kind: app.kind,
+          embed: app.embed,
+          play: app.play,
+          url: app.url,
+        };
+      });
+    }
+
     function renderDesktopIcons() {
+      syncFleetApps();
       const desktop = document.getElementById('desktop');
       const viewport = document.getElementById('desktop-viewport');
       const desktopApps = (window.GrudgeFleetRegistry && window.GrudgeFleetRegistry.DESKTOP_ICONS)
@@ -5555,6 +5601,7 @@
     }
     
     function renderLauncherGrid() {
+      syncFleetApps();
       const grid = document.getElementById('launcher-grid');
       grid.innerHTML = Object.values(apps).map(app => `
         <div class="launcher-app" data-app="${app.id}" data-testid="launcher-${app.id}">
@@ -5571,13 +5618,41 @@
       });
     }
     
+    async function openHero(character) {
+      if (!character || !window.GrudgeIdLogin) return;
+      const era = character.era || 'warlords';
+      const appId = GrudgeIdLogin.appIdForEra(era);
+      const handoff = await GrudgeIdLogin.playUrl(character);
+      const reg = window.GrudgeFleetRegistry && GrudgeFleetRegistry.APPS[appId];
+      if (reg) {
+        reg.play = handoff;
+        const door = handoff.split('?')[0];
+        reg.embed = door;
+      }
+      openApp(appId);
+    }
+
     function openApp(appId) {
+      syncFleetApps();
       if (window.GrudgeFleetRegistry) {
         const reg = window.GrudgeFleetRegistry.APPS[appId];
         if (reg && reg.aliasOf) appId = reg.aliasOf;
         if (reg && reg.kind === 'external' && reg.url) {
           window.GrudgeFleetRegistry.openFleetApp(appId);
           return;
+        }
+        if (reg && (reg.kind === 'spawndoor' || reg.content === 'freeai')) {
+          apps[appId] = {
+            id: reg.id,
+            name: reg.name,
+            iconPath: reg.iconPath,
+            color: reg.color,
+            width: reg.width,
+            height: reg.height,
+            content: reg.content,
+            embed: reg.embed,
+            play: reg.play,
+          };
         }
       }
       const app = apps[appId];
@@ -5608,7 +5683,9 @@
         width: app.width,
         height: app.height,
         minimized: false,
-        maximized: false
+        maximized: false,
+        embed: app.embed,
+        play: app.play
       };
       
       windows[winId] = windowData;
@@ -5617,7 +5694,19 @@
       focusWindow(winId);
     }
     
+    function placeWindow(win) {
+      const parent = document.getElementById('desktop');
+      const bounds = parent ? parent.getBoundingClientRect() : { width: window.innerWidth, height: window.innerHeight };
+      const maxW = Math.max(280, bounds.width || 280);
+      const maxH = Math.max(180, bounds.height || 180);
+      win.width = Math.min(win.width || 720, maxW);
+      win.height = Math.min(win.height || 480, maxH);
+      win.x = Math.min(Math.max(0, win.x || 0), Math.max(0, maxW - win.width));
+      win.y = Math.min(Math.max(0, win.y || 0), Math.max(0, maxH - win.height));
+    }
+
     function createWindowElement(win, contentType) {
+      placeWindow(win);
       const container = document.getElementById('windows-container');
       const el = document.createElement('div');
       el.className = 'window';
@@ -5638,7 +5727,7 @@
             <div class="window-btn close" data-testid="btn-close-${win.id}">✕</div>
           </div>
         </div>
-        <div class="window-content">${getAppContent(contentType)}</div>
+        <div class="window-content">${getAppContent(contentType, win)}</div>
         <div class="resize-handle se"></div>
         <div class="resize-handle e"></div>
         <div class="resize-handle s"></div>
@@ -5872,7 +5961,162 @@
       }
     }
     
-    function getAppContent(contentType) {
+    function mountFreeAiDesk(root) {
+      if (!root || root.dataset.live === '1') return;
+      root.dataset.live = '1';
+      const status = root.querySelector('#freeai-status');
+      const log = root.querySelector('#freeai-log');
+      const form = root.querySelector('#freeai-form');
+      const input = root.querySelector('#freeai-input');
+
+      function line(parent, text, href) {
+        const row = document.createElement(href ? 'a' : 'div');
+        row.textContent = text;
+        row.style.cssText = 'overflow-wrap:anywhere;min-width:0';
+        if (href) {
+          row.href = href;
+          row.target = '_blank';
+          row.rel = 'noopener';
+          row.style.color = '#e0b15a';
+        }
+        parent.appendChild(row);
+        return row;
+      }
+
+      function card(title) {
+        const el = document.createElement('section');
+        el.style.cssText = 'min-width:0;padding:8px 10px;border:1px solid rgba(224,177,90,.35);border-radius:8px;background:#1c1812';
+        const heading = document.createElement('div');
+        heading.textContent = title;
+        heading.style.cssText = 'font-weight:700;color:#e0b15a;margin-bottom:4px';
+        el.appendChild(heading);
+        return el;
+      }
+
+      function say(who, text) {
+        const bubble = document.createElement('div');
+        bubble.style.cssText = 'max-width:100%;padding:8px 10px;border-radius:8px;background:#1c1812;overflow-wrap:anywhere;white-space:pre-wrap';
+        const whoEl = document.createElement('strong');
+        whoEl.textContent = who;
+        whoEl.style.color = '#e0b15a';
+        bubble.appendChild(whoEl);
+        bubble.appendChild(document.createTextNode('\n' + text));
+        log.appendChild(bubble);
+        log.scrollTop = log.scrollHeight;
+      }
+
+      async function readJson(url) {
+        const res = await fetch(url, { cache: 'no-store' });
+        if (!res.ok) throw new Error(String(res.status));
+        return res.json();
+      }
+
+      async function refresh() {
+        if (!root.isConnected) return;
+        status.replaceChildren();
+        const botCard = card('Telegram bot');
+        const forgeCard = card('Free AI');
+        const accountCard = card('Account');
+        const workerCard = card('AI workers');
+        status.append(botCard, forgeCard, accountCard, workerCard);
+        try {
+          const health = await readJson('/api/os/bot-health');
+          const tg = health.telegram || {};
+          line(botCard, '@' + (tg.username || health.bot || 'grudagamebot') + ' · ' + (health.model || 'model unknown'));
+          line(botCard, 'Privacy ' + (tg.privacyMode ? 'on' : 'off') + ' · groups ' + (tg.canJoinGroups ? 'on' : 'off'));
+          line(botCard, 'Open @grudagamebot', 'https://t.me/grudagamebot');
+          const tools = health.freeAiJoin && health.freeAiJoin.tools;
+          line(workerCard, Array.isArray(tools) && tools.length ? tools.join(', ') : 'Workers report from the bot health');
+          line(workerCard, 'Legion key ' + (health.freeAiJoin && health.freeAiJoin.legionKey ? 'on' : 'off') + ' · Hermes ' + (health.freeAiJoin && health.freeAiJoin.hermesAuth ? 'on' : 'off'));
+        } catch (err) {
+          line(botCard, 'Bot health offline');
+          line(workerCard, 'Worker list waits for bot health');
+        }
+        try {
+          const forge = await readJson('/api/os/free-ai');
+          const label = forge.ok === false ? 'Forge status failed' : 'Forge free-ai reachable';
+          line(forgeCard, label);
+          if (forge.provider) line(forgeCard, String(forge.provider));
+        } catch (err) {
+          line(forgeCard, 'Forge status offline. Chat still tries the door.');
+        }
+        const signedIn = window.GrudgeAI && window.GrudgeAI.hasFleetSession && window.GrudgeAI.hasFleetSession();
+        const who = window.GrudgeIdLogin && GrudgeIdLogin.sessionLabel();
+        line(accountCard, signedIn ? ('Grudge ID session is in this browser' + (who ? ' · ' + who : '')) : 'No Grudge ID session in this browser');
+        const signIn = line(accountCard, 'Sign in with Grudge ID', window.GrudgeIdLogin ? GrudgeIdLogin.loginUrl('/') : 'https://id.grudge-studio.com/auth/sso-check?return=' + encodeURIComponent(location.origin + '/auth/callback?next=%2F'));
+        signIn.removeAttribute('target');
+        line(accountCard, 'Bank grudgewarlords.com', 'https://grudgewarlords.com');
+        line(accountCard, 'Social gold is not the bank');
+      }
+
+      say('Desk', 'This window talks to Forge free-ai. Full tools, GitHub, and the shell stay on @grudagamebot. This page does not hold the bot secret.');
+      refresh();
+      const timer = setInterval(refresh, 20000);
+      root.addEventListener('remove', () => clearInterval(timer));
+      const stop = setInterval(() => {
+        if (!root.isConnected) {
+          clearInterval(timer);
+          clearInterval(stop);
+        }
+      }, 2000);
+
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const text = input.value.trim();
+        if (!text) return;
+        input.value = '';
+        say('You', text);
+        if (!window.GrudgeAI || typeof window.GrudgeAI.chat !== 'function') {
+          say('Desk', 'GrudgeAI is not loaded.');
+          return;
+        }
+        form.querySelector('button').disabled = true;
+        try {
+          const reply = await window.GrudgeAI.chat(text, {
+            system: 'You are the GrudgeOS free AI desk. Play stays on Spawn. One Grudge ID. Bank is grudgewarlords.com. Social gold is not the bank. Do not invent a second bag.'
+          });
+          say('Free AI', reply || '(empty reply)');
+        } catch (err) {
+          say('Free AI', err && err.message ? err.message : 'Chat failed');
+        } finally {
+          form.querySelector('button').disabled = false;
+        }
+      });
+    }
+
+    function getAppContent(contentType, win) {
+      if (contentType === 'spawndoor' && win && win.embed) {
+        const play = win.play || win.embed;
+        return `<div style="display:flex;flex-direction:column;height:100%;min-height:0;min-width:0;background:#12100c">
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 10px;min-width:0">
+            <a href="${play}" target="_blank" rel="noopener" style="background:#e0b15a;color:#1a140c;text-decoration:none;font-weight:700;padding:6px 10px;flex:0 0 auto">Play on Spawn</a>
+            <span style="color:#cbbfa8;font-size:12px;min-width:0;flex:1 1 160px;overflow-wrap:anywhere">Spawn does not allow this OS to frame the world. The door is inside the window.</span>
+          </div>
+          <iframe src="${win.embed}" title="${win.title}" style="flex:1;width:100%;min-height:0;border:0;background:#12100c"></iframe>
+        </div>`;
+      }
+      if (contentType === 'modelmanager' && window.GrudgeOsManagers) {
+        setTimeout(() => GrudgeOsManagers.mountModelManager(document.getElementById('modelmanager-desk')), 50);
+        return '<div id="modelmanager-desk" class="os-mgr"></div>';
+      }
+      if (contentType === 'gamemanager' && window.GrudgeOsManagers) {
+        setTimeout(() => GrudgeOsManagers.mountGameManager(document.getElementById('gamemanager-desk'), {
+          openApp: openApp,
+          openHero: openHero,
+        }), 50);
+        return '<div id="gamemanager-desk" class="os-mgr"></div>';
+      }
+      if (contentType === 'freeai') {
+        setTimeout(() => mountFreeAiDesk(document.getElementById('freeai-desk')), 50);
+        return `<div id="freeai-desk" style="display:flex;flex-direction:column;height:100%;min-height:0;min-width:0;background:#12100c;color:#f3e6cf;font:14px/1.45 'Segoe UI',sans-serif">
+          <div id="freeai-status" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px;padding:10px;flex-shrink:0"></div>
+          <div id="freeai-log" style="flex:1;min-height:0;overflow:auto;padding:0 10px 8px;display:flex;flex-direction:column;gap:8px"></div>
+          <form id="freeai-form" style="display:flex;gap:8px;padding:10px;flex-shrink:0;min-width:0">
+            <input id="freeai-input" name="text" autocomplete="off" placeholder="Ask the free AI worker" style="flex:1;min-width:0;background:#1c1812;color:#f3e6cf;border:1px solid rgba(224,177,90,.4);border-radius:8px;padding:8px 10px">
+            <button type="submit" style="flex:0 0 auto;background:#e0b15a;color:#1a140c;border:0;border-radius:8px;font-weight:700;padding:8px 12px;cursor:pointer">Send</button>
+          </form>
+        </div>`;
+      }
       if (contentType === 'fleethub' && window.GrudgeFleetRegistry) {
         const html = window.GrudgeFleetRegistry.fleetHubHtml();
         setTimeout(() => {
@@ -6967,7 +7211,7 @@
           `;
         case 'agentmanager':
           return `
-            <div class="agent-manager-content" id="agentmanager-app" style="height: 100%; overflow-y: auto;">
+            <div class="agent-manager-content" id="agentmanager-app" style="height: 100%; min-height: 0; overflow: hidden;">
               <div style="padding: 40px; text-align: center; color: #9090b0;">Loading Agent Registry...</div>
             </div>
           `;
@@ -8318,6 +8562,29 @@
     let aiOperations = [];
     
     function setupTrayIcons() {
+      const idIcon = document.getElementById('tray-id');
+      if (idIcon) {
+        idIcon.addEventListener('click', async (e) => {
+          e.stopPropagation();
+          VMSound.play('click');
+          if (!window.GrudgeIdLogin) return;
+          const signedIn = window.GrudgeAI && GrudgeAI.hasFleetSession && GrudgeAI.hasFleetSession();
+          if (!signedIn) {
+            GrudgeIdLogin.login('/');
+            return;
+          }
+          let heroes = [];
+          try { heroes = await GrudgeIdLogin.loadCharacters(); } catch (err) { heroes = []; }
+          const items = heroes.slice(0, 8).map((hero) => ({
+            label: hero.name + ' · ' + hero.era,
+            action: () => openHero(hero),
+          }));
+          if (!items.length) items.push({ label: 'No heroes on this account', action: () => {} });
+          items.push({ divider: true });
+          items.push({ label: 'Sign in again', action: () => GrudgeIdLogin.login('/') });
+          showContextMenu(e.clientX, e.clientY - 160, items);
+        });
+      }
       const brainIcon = document.getElementById('tray-brain');
       const robotIcon = document.getElementById('tray-robot');
       const audioIcon = document.getElementById('tray-audio');
@@ -8327,6 +8594,7 @@
         e.stopPropagation();
         VMSound.play('click');
         showContextMenu(e.clientX, e.clientY - 150, [
+          { label: 'Free AI desk', iconPath: 'ai-brain', action: () => openApp('freeai') },
           { label: 'AI Operations', iconPath: 'ai-subsystem', action: () => openApp('taskmanager') },
           { label: 'Agent Console', iconPath: 'ai-assistant', action: () => toggleConsole() },
           { divider: true },
@@ -8411,6 +8679,7 @@
               <div style="margin-bottom:16px;">${makeIconImg('ai-assistant', 64)}</div>
               <div style="font-size:18px; color:var(--neon-cyan); margin-bottom:8px;">CloudPilot AI</div>
               <div>Your AI assistant for cloud operations and code generation.</div>
+              <div style="margin-top:8px;">Answers come from fleet AI. A Grudge ID session is sent only when you are already signed in.</div>
               <div style="margin-top:16px; color:var(--text-secondary);">Ask me anything about your project!</div>
             </div>
           </div>
@@ -8463,8 +8732,8 @@
       messages.scrollTop = messages.scrollHeight;
       
       try {
-        if (typeof puter === 'undefined') throw new Error('AI service not available');
-        const response = await puter.ai.chat(userMessage, { model: 'claude-3-5-sonnet' });
+        if (!window.GrudgeAI?.chat) throw new Error('Fleet AI door is not loaded');
+        const response = await window.GrudgeAI.chat(userMessage, { role: 'dev' });
         const loading = document.getElementById(loadingId);
         if (loading) loading.remove();
         
@@ -10333,6 +10602,19 @@ function renderParticles(particles) {
       }
     };
     
+    window.addEventListener('resize', () => {
+      Object.values(windows).forEach((win) => {
+        if (win.maximized) return;
+        placeWindow(win);
+        const el = document.getElementById(win.id);
+        if (!el) return;
+        el.style.left = win.x + 'px';
+        el.style.top = win.y + 'px';
+        el.style.width = win.width + 'px';
+        el.style.height = win.height + 'px';
+      });
+    });
+
     init();
     aiProactiveCheck();
   </script>
@@ -10988,10 +11270,28 @@ function renderParticles(particles) {
         }
       };
 
+      function escapeAmText(value) {
+        return String(value ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function showAgentManagerError(container, err) {
+        console.error('[AgentManager]', err);
+        const msg = escapeAmText(err && err.message ? err.message : err);
+        container.innerHTML = '<div class="am-debug-error" role="alert"><strong>Agent Manager could not draw this panel</strong><p>' + msg + '</p><p>Reload the desktop if Agent Registry did not load.</p></div>';
+      }
+
       window.initAgentManager = function() {
         const container = document.getElementById('agentmanager-app');
-        if (container && window.AgentRegistry) {
+        if (!container) return;
+        try {
+          if (!window.AgentRegistry) throw new Error('AgentRegistry is not loaded');
           renderAgentManagerUI(container);
+        } catch (err) {
+          showAgentManagerError(container, err);
         }
       };
 
@@ -11452,10 +11752,17 @@ function renderParticles(particles) {
 
       function renderAgentManagerUI(container) {
         const registry = window.AgentRegistry;
+        const draw = () => {
+          try {
+            renderAgentManagerContent(container);
+          } catch (err) {
+            showAgentManagerError(container, err);
+          }
+        };
         if (!registry.initialized) {
-          registry.init().then(() => renderAgentManagerContent(container));
+          registry.init().then(draw).catch((err) => showAgentManagerError(container, err));
         } else {
-          renderAgentManagerContent(container);
+          draw();
         }
       }
 
@@ -11563,6 +11870,23 @@ function renderParticles(particles) {
         });
       }
       
+      function renderAmIcon(item, size) {
+        const px = size || 32;
+        try {
+          if (window.IconGenerator && typeof window.IconGenerator.renderIcon === 'function') {
+            return window.IconGenerator.renderIcon(item, px);
+          }
+        } catch (err) {
+          console.error('[AgentManager] icon', err);
+        }
+        const raw = item && typeof item.icon === 'string' ? item.icon : '';
+        if (item && (item.iconType === 'image' || raw.startsWith('/') || raw.startsWith('data:'))) {
+          return '<img src="' + escapeAmText(raw) + '" alt="" width="' + px + '" height="' + px + '" style="width:' + px + 'px;height:' + px + 'px;object-fit:cover;border-radius:8px;display:block;">';
+        }
+        const letter = escapeAmText(String((item && item.name) || '?').slice(0, 2));
+        return '<span class="am-icon-fallback">' + letter + '</span>';
+      }
+
       function renderAgentCard(agent) {
         const statusClass = agent.status === 'active' ? 'active' : 'dormant';
         const stateColors = {
@@ -11573,58 +11897,61 @@ function renderParticles(particles) {
           reiterating: '#00ff88',
           succeeding: '#00ff88'
         };
+        const langs = Array.isArray(agent.languages) ? agent.languages : [];
         return `
           <div class="am-agent-card ${statusClass}">
             <div class="am-agent-header">
-              <span class="am-agent-icon">${agent.icon}</span>
+              <span class="am-agent-icon">${renderAmIcon(agent, 40)}</span>
               <div class="am-agent-info">
-                <span class="am-agent-name">${agent.name}</span>
-                <span class="am-agent-role">${agent.role}</span>
+                <span class="am-agent-name">${escapeAmText(agent.name)}</span>
+                <span class="am-agent-role">${escapeAmText(agent.role)}</span>
               </div>
-              <span class="am-agent-status ${statusClass}">${agent.status}</span>
+              <span class="am-agent-status ${statusClass}">${escapeAmText(agent.status)}</span>
             </div>
-            <p class="am-agent-desc">${agent.description}</p>
+            <p class="am-agent-desc">${escapeAmText(agent.description)}</p>
             <div class="am-agent-meta">
-              <span class="am-agent-model">Model: ${agent.preferredModel}</span>
-              <span class="am-agent-level">Lv.${agent.level} (${agent.xp}xp)</span>
+              <span class="am-agent-model">Model: ${escapeAmText(agent.preferredModel)}</span>
+              <span class="am-agent-level">Lv.${escapeAmText(agent.level)} (${escapeAmText(agent.xp)}xp)</span>
             </div>
             <div class="am-agent-langs">
-              ${agent.languages.map(l => '<span class="lang-tag">' + l + '</span>').join('')}
+              ${langs.map(l => '<span class="lang-tag">' + escapeAmText(l) + '</span>').join('')}
             </div>
             <div class="am-agent-state" style="border-color: ${stateColors[agent.learningState] || '#505070'}">
-              State: ${agent.learningState}
+              State: ${escapeAmText(agent.learningState)}
             </div>
-            ${agent.type !== 'core' ? '<button class="agent-toggle" data-agent-id="' + agent.id + '">' + (agent.status === 'active' ? 'Deactivate' : 'Activate') + '</button>' : ''}
+            ${agent.type !== 'core' ? '<button class="agent-toggle" data-agent-id="' + escapeAmText(agent.id) + '">' + (agent.status === 'active' ? 'Deactivate' : 'Activate') + '</button>' : ''}
           </div>
         `;
       }
       
       function renderToolCard(tool) {
+        const langs = Array.isArray(tool.supportedLanguages) ? tool.supportedLanguages : [];
         return `
           <div class="am-tool-card">
-            <span class="am-tool-icon">${tool.icon}</span>
+            <span class="am-tool-icon">${renderAmIcon(tool, 32)}</span>
             <div class="am-tool-info">
-              <span class="am-tool-name">${tool.name}</span>
-              <span class="am-tool-desc">${tool.description}</span>
+              <span class="am-tool-name">${escapeAmText(tool.name)}</span>
+              <span class="am-tool-desc">${escapeAmText(tool.description)}</span>
             </div>
             <div class="am-tool-langs">
-              ${tool.supportedLanguages.slice(0, 3).map(l => '<span class="lang-tag">' + l + '</span>').join('')}
+              ${langs.slice(0, 3).map(l => '<span class="lang-tag">' + escapeAmText(l) + '</span>').join('')}
             </div>
           </div>
         `;
       }
       
       function renderAgentLearningRow(agent, registry) {
-        const info = registry.getLearningCycleInfo(agent.id);
+        const info = registry.getLearningCycleInfo(agent.id) || { progress: 0, currentState: agent.learningState || 'ready' };
+        const progress = Math.max(0, Math.min(100, Number(info.progress) || 0));
         return `
           <div class="am-learning-row">
-            <span class="learning-agent-icon">${agent.icon}</span>
-            <span class="learning-agent-name">${agent.name}</span>
+            <span class="learning-agent-icon">${renderAmIcon(agent, 28)}</span>
+            <span class="learning-agent-name">${escapeAmText(agent.name)}</span>
             <div class="learning-progress-bar">
-              <div class="learning-progress-fill" style="width: ${info.progress}%"></div>
+              <div class="learning-progress-fill" style="width: ${progress}%"></div>
             </div>
-            <span class="learning-state">${info.currentState}</span>
-            <span class="learning-tasks">${agent.tasksCompleted} tasks</span>
+            <span class="learning-state">${escapeAmText(info.currentState)}</span>
+            <span class="learning-tasks">${escapeAmText(agent.tasksCompleted)} tasks</span>
           </div>
         `;
       }

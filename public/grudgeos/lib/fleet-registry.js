@@ -1,9 +1,9 @@
 /**
- * GrudgeOS Fleet Registry v3.1 — fleet SSOT (no Render).
+ * GrudgeOS Fleet Registry v3.2 — fleet SSOT (no Render).
  * Platforms: Vercel (this OS) · Railway (game/account API) · CF AI Hub · Puter user-pays · Grudge ID
  */
 (function (global) {
-  const VERSION = '3.1.0';
+  const VERSION = '3.2.0';
 
   /** Production fleet hosts — match grudge-fleet skill. */
   const FLEET = {
@@ -17,6 +17,19 @@
     forge: 'https://forge.grudge-studio.com',
     forgeEditor: 'https://forge.grudge-studio.com/editor',
     warlords: 'https://grudgewarlords.com',
+    spawnDoors: {
+      warlords: 'https://warlords.grudge.studio',
+      grudges: 'https://grudges.grudge.studio',
+      social: 'https://links.grudge.studio',
+      poker: 'https://spoker.grudge-studio.com',
+      ink: 'https://ink.grudge.studio',
+      nexus: 'https://nexus.grudge-studio.com',
+    },
+    freeAi: 'https://forge.grudge-studio.com/api/free-ai/status',
+    freeAiChat: '/api/os/free-ai-chat',
+    telegramAgent: 'https://t.me/grudagamebot',
+    telegramBot: 'https://grudge-agent-bot-production.up.railway.app',
+    telegramHealth: '/api/os/bot-health',
     character: 'https://character.grudge-studio.com',
     aiHub: 'https://ai.grudge-studio.com',
     objectStore: 'https://objectstore.grudge-studio.com',
@@ -141,7 +154,59 @@
     warlords: {
       id: 'warlords', name: 'Warlords', iconPath: 'games-launcher',
       color: 'linear-gradient(135deg, #b8860b, #ff6b35)',
-      width: 400, height: 200, kind: 'external', url: FLEET.warlords, status: 'live', category: 'fleet',
+      width: 1100, height: 720, kind: 'spawndoor', content: 'spawndoor',
+      embed: FLEET.spawnDoors.warlords, play: 'https://www.spawn.co/@racalvin/grudge-warlords/play',
+      status: 'live', category: 'games',
+    },
+    grudgesplay: {
+      id: 'grudgesplay', name: 'Grudges', iconPath: 'games-launcher',
+      color: 'linear-gradient(135deg, #10b981, #b8860b)',
+      width: 1100, height: 720, kind: 'spawndoor', content: 'spawndoor',
+      embed: FLEET.spawnDoors.grudges, play: 'https://www.spawn.co/@survival/grudges/play',
+      status: 'live', category: 'games',
+    },
+    socialplay: {
+      id: 'socialplay', name: 'Grudge Social', iconPath: 'grudge-chat',
+      color: 'linear-gradient(135deg, #e94560, #8b5cf6)',
+      width: 1100, height: 720, kind: 'spawndoor', content: 'spawndoor',
+      embed: FLEET.spawnDoors.social, play: 'https://www.spawn.co/@survival/grudge-links/play',
+      status: 'live', category: 'games',
+    },
+    pokerplay: {
+      id: 'pokerplay', name: 'Spawn Poker', iconPath: 'games-launcher',
+      color: 'linear-gradient(135deg, #22c55e, #14532d)',
+      width: 1100, height: 720, kind: 'spawndoor', content: 'spawndoor',
+      embed: FLEET.spawnDoors.poker, play: 'https://www.spawn.co/@survival/spawn-poker/play',
+      status: 'live', category: 'games',
+    },
+    inkplay: {
+      id: 'inkplay', name: 'Reality Ink', iconPath: 'creating',
+      color: 'linear-gradient(135deg, #38bdf8, #1e3a8a)',
+      width: 1100, height: 720, kind: 'spawndoor', content: 'spawndoor',
+      embed: FLEET.spawnDoors.ink, play: 'https://www.spawn.co/@racalvin/reality-ink@dev/room:main+hall?c=16rgw3b&with=uxcdkidk',
+      status: 'live', category: 'games',
+    },
+    nexusplay: {
+      id: 'nexusplay', name: 'Nexus Nemesis', iconPath: 'games-launcher',
+      color: 'linear-gradient(135deg, #a855f7, #1e1b4b)',
+      width: 1100, height: 720, kind: 'spawndoor', content: 'spawndoor',
+      embed: FLEET.spawnDoors.nexus, play: 'https://www.spawn.co/@survival/nexus-nemesis-season-1/play',
+      status: 'live', category: 'games',
+    },
+    modelmanager: {
+      id: 'modelmanager', name: 'Model Manager', iconPath: 'ai-brain',
+      color: 'linear-gradient(135deg, #00f5ff, #e0b15a)',
+      width: 760, height: 560, kind: 'native', content: 'modelmanager', status: 'live', category: 'ai',
+    },
+    gamemanager: {
+      id: 'gamemanager', name: 'Game Manager', iconPath: 'games-launcher',
+      color: 'linear-gradient(135deg, #e0b15a, #ff6b35)',
+      width: 860, height: 620, kind: 'native', content: 'gamemanager', status: 'live', category: 'games',
+    },
+    freeai: {
+      id: 'freeai', name: 'Free AI', iconPath: 'ai-brain',
+      color: 'linear-gradient(135deg, #00f5ff, #8b5cf6)',
+      width: 720, height: 560, kind: 'native', content: 'freeai', status: 'live', category: 'ai',
     },
     openlauncher: {
       id: 'openlauncher', name: 'Open', iconPath: 'deploy',
@@ -175,7 +240,7 @@
   const DESKTOP_ICONS = [
     'aivm', 'grudchat', 'agentsquad', 'fleethub', 'pods', 'snapshots',
     'studio3d', 'wasmrunner', 'grudgecloud', 'aistudio', 'observer',
-    'gameeditor', 'networktools', 'warlords', 'openlauncher', 'forge', 'foundry',
+    'gameeditor', 'networktools', 'modelmanager', 'gamemanager', 'warlords', 'grudgesplay', 'socialplay', 'pokerplay', 'inkplay', 'nexusplay', 'freeai', 'openlauncher', 'forge', 'foundry',
   ];
 
   const PURGED = ['debug-static', 'zerotier'];
@@ -208,10 +273,10 @@
       <button type="button" class="fleet-card" data-fleet-app="${a.id}" style="
         text-align:left;cursor:pointer;border:1px solid rgba(0,245,255,0.25);
         background:rgba(26,26,46,0.9);border-radius:12px;padding:14px 16px;color:#e8e8ff;
-        display:flex;flex-direction:column;gap:6px;min-width:140px;flex:1;
+        display:flex;flex-direction:column;gap:6px;min-width:0;width:100%;
       ">
-        <span style="font-weight:700;font-size:15px;">${a.name}</span>
-        <span style="font-size:12px;opacity:0.7;">${a.kind === 'external' ? a.url : 'In-OS'}</span>
+        <span style="font-weight:700;font-size:15px;overflow-wrap:anywhere;">${a.name}</span>
+        <span style="font-size:12px;opacity:0.7;overflow-wrap:anywhere;min-width:0;">${a.kind === 'external' ? a.url : 'In-OS'}</span>
       </button>`,
       )
       .join('');
@@ -223,14 +288,14 @@
           <h2 style="margin:0 0 6px;font-size:22px;letter-spacing:0.02em;">Fleet Hub</h2>
           <p style="margin:0;opacity:0.7;font-size:13px;">GrudgeOS v${VERSION} · Vercel + Railway + Puter + AI Hub</p>
         </div>
-        <div style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:20px;">${cards}</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr));gap:12px;margin-bottom:20px;">${cards}</div>
         <div style="font-size:12px;opacity:0.65;line-height:1.7;">
           <div><strong>OS shell</strong> → Vercel (this app · puter-monitor-ai)</div>
           <div><strong>App users API</strong> → ${FLEET.appApi || 'Railway puter-monitor-api'}</div>
           <div><strong>Auth</strong> → Grudge ID (${FLEET.grudgeId})</div>
           <div><strong>Characters / account</strong> → Railway grudge-api</div>
-          <div><strong>User-pays AI</strong> → Puter (default gpt-4o-mini · code claude-sonnet-4)</div>
-          <div><strong>Fleet AI hub</strong> → ${FLEET.aiHub} · GBux for paid fleet models</div>
+          <div><strong>Chat</strong> → Forge free-ai first. Puter only if that shell is already signed in.</div>
+          <div><strong>Brain</strong> → ${FLEET.aiHub}. Tool agent stays @grudagamebot.</div>
           <div><strong>Assets</strong> → ${FLEET.assets}</div>
           <div style="margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.08);">
             <strong>Forge projects (Puter cloud)</strong><br/>

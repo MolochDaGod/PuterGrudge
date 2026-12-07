@@ -3,8 +3,8 @@
  * Single source for puter-monitor-ai (Vercel shell + Railway API + fleet).
  *
  * Paths:
- *  - User-pays AI  → Puter.js (js.puter.com) — no keys on our servers
- *  - Fleet AI      → ai.grudge-studio.com (via same-origin /api/fleet/ai/* when paid/hub)
+ *  - Chat          → Forge free-ai (/api/os/free-ai-chat), then Puter if that shell is signed in
+ *  - Brain         → ai.grudge-studio.com. No provider key in the page.
  *  - Users/auth DB → Railway puter-monitor-api
  *  - Characters    → Railway grudge-api-production-0d46
  *  - Identity      → id.grudge-studio.com
@@ -194,7 +194,7 @@
         editor: MODELS.agent_editor,
       },
       fallback: 'offline-stub',
-      note: 'User-pays Puter first; no server keys required',
+      note: 'User-pays Puter first. The room is a Nostr kind 1 on the Zellous public relays. The key stays in the browser.',
     },
     aivm: {
       primary: 'puter',

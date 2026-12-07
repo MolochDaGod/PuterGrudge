@@ -6,6 +6,7 @@
   <title>Treaty Chat — GrudgeOS</title>
   <link rel="icon" type="image/png" href="/grudgeos/assets/icons/cloudpilot-logo.png" />
   <script src="https://js.puter.com/v2/"></script>
+  <script src="/grudgeos/lib/grudge-ai.js"></script>
   <script src="/grudgeos/lib/production-ssot.js"></script>
   <script src="/grudgeos/lib/puter-ai-service.js" defer></script>
   <style>
@@ -136,7 +137,7 @@
       <div id="main-head">
         <div>
           <h2 id="chan-title"># general</h2>
-          <div class="sub" id="chan-sub">Treaty · agents can chat, edit, create & control the OS</div>
+          <div class="sub" id="chan-sub">Treaty · Nostr room</div>
         </div>
         <div class="spacer"></div>
         <button type="button" id="btn-clear">Clear</button>
@@ -217,6 +218,8 @@
       messages: {}, // channelId -> []
       busy: false,
       activeAgent: 'orchestrator',
+      nostr: null,
+      seen: new Set(),
     };
 
     const msgsEl = document.getElementById('msgs');
@@ -239,8 +242,11 @@
       try {
         const raw = localStorage.getItem(kvKey(ch));
         if (raw) list = JSON.parse(raw);
-        if (window.puter?.kv) {
-          const remote = await puter.kv.get(kvKey(ch));
+        if (window.puter?.kv?.get) {
+          const remote = await Promise.race([
+            puter.kv.get(kvKey(ch)).catch(() => null),
+            new Promise((resolve) => setTimeout(() => resolve(null), 800)),
+          ]);
           if (remote) {
             list = typeof remote === 'string' ? JSON.parse(remote) : remote;
           }
@@ -259,14 +265,64 @@
       }
       state.messages[ch] = list;
       renderMessages();
+      bindNostr(ch);
+    }
+
+    async function bindNostr(ch) {
+      if (state.nostr) {
+        state.nostr.close();
+        state.nostr = null;
+      }
+      try {
+        const wire = await import('/grudgeos/lib/treaty-nostr.js');
+        state.nostr = wire.openRoom(ch, {
+          onStatus(text) {
+            if (state.channel === ch) document.getElementById('chan-sub').textContent = text;
+          },
+          onEvent(row) {
+            if (!row || state.channel !== ch || !row.nostrId || state.seen.has(row.nostrId)) return;
+            state.seen.add(row.nostrId);
+            const list = state.messages[ch] || [];
+            if (list.some((item) => item.nostrId === row.nostrId)) return;
+            list.push(row);
+            list.sort((a, b) => (a.ts || 0) - (b.ts || 0));
+            state.messages[ch] = list.slice(-200);
+            if (state.channel === ch) renderMessages();
+            saveChannel();
+          },
+        });
+      } catch (err) {
+        document.getElementById('chan-sub').textContent = 'Nostr did not open';
+        console.warn('[Treaty nostr]', err);
+      }
+    }
+
+    async function publishNostr(message) {
+      if (!state.nostr || !message || message.role === 'system') return;
+      try {
+        await state.nostr.publish(message, (id) => {
+          message.nostrId = id;
+          state.seen.add(id);
+        });
+      } catch (err) {
+        pushMsg({
+          role: 'system',
+          author: 'Treaty',
+          content: 'Nostr did not take that note. The line stays on this machine.',
+          ts: Date.now(),
+        });
+      }
     }
 
     async function saveChannel() {
       const list = state.messages[state.channel] || [];
       try {
         localStorage.setItem(kvKey(state.channel), JSON.stringify(list.slice(-200)));
-        if (window.puter?.kv) {
-          await puter.kv.set(kvKey(state.channel), list.slice(-200));
+        if (window.puter?.kv?.set) {
+          await Promise.race([
+            puter.kv.set(kvKey(state.channel), list.slice(-200)).catch(() => null),
+            new Promise((resolve) => setTimeout(() => resolve(null), 800)),
+          ]);
         }
       } catch {}
     }
@@ -439,26 +495,12 @@ Keep replies concise.`;
         || (window.GrudgeProductionSSOT?.defaultModel)
         || 'gpt-4o-mini';
 
-      // Prefer window.puterAI then puter.ai (production: user-pays Puter)
-      if (window.puterAI?.chat) {
-        const r = await window.puterAI.chat(userText, {
-          model,
-          system,
-          conversationId: `treaty-${agentId}`,
-          temperature: 0.5,
-        });
-        if (r?.success && r.content) return String(r.content);
-        if (r?.error) throw new Error(r.error);
-      }
-      if (window.puter?.ai?.chat) {
-        const r = await puter.ai.chat([
+      if (window.GrudgeAI?.chat) {
+        return await window.GrudgeAI.chat([
           { role: 'system', content: system },
           { role: 'user', content: userText },
-        ], { model });
-        const content = typeof r === 'string' ? r : (r?.message?.content || r?.content || String(r));
-        return content;
+        ], { role: 'dev', model: model });
       }
-      // Offline stub
       return offlineAgentReply(agentId, userText);
     }
 
@@ -473,7 +515,7 @@ Keep replies concise.`;
       if (agentId === 'code') {
         return 'Code agent online (offline mode). Paste a snippet or say `/open aivm` to code in AI VM.';
       }
-      return `${AGENTS[agentId]?.name || 'Agent'} here. Sign in to Puter for full AI. Commands: /open, /create, /edit, @code @creator @editor`;
+      return `${AGENTS[agentId]?.name || 'Agent'} here. Fleet AI is not loaded in this page. Commands: /open, /create, /edit, @code @creator @editor`;
     }
 
     function extractOsActionsFromReply(reply) {
@@ -510,7 +552,9 @@ Keep replies concise.`;
       inputEl.value = '';
 
       const { agent, osActions, text } = parseMentionsAndCommands(raw);
-      pushMsg({ role: 'user', author: 'You', content: raw, ts: Date.now() });
+      const userMsg = { role: 'user', author: 'You', content: raw, ts: Date.now() };
+      pushMsg(userMsg);
+      const userNote = publishNostr(userMsg);
 
       // Immediate OS actions from user command
       osActions.forEach((a) => runOsAction(a));
@@ -520,14 +564,16 @@ Keep replies concise.`;
         const reply = await chatWithAgent(agent, text);
         const { text: clean, actions } = extractOsActionsFromReply(reply);
         const allActions = [...actions, ...osActions.filter((a) => a.action !== 'openApp' || !actions.find((x) => x.appId === a.appId))];
-        pushMsg({
+        const assistantMsg = {
           role: 'assistant',
           author: AGENTS[agent]?.name || agent,
           agent,
           content: clean || reply,
           osActions: allActions,
           ts: Date.now(),
-        });
+        };
+        pushMsg(assistantMsg);
+        await publishNostr(assistantMsg);
         // Auto-run first openApp from agent if user didn't already
         if (actions[0]?.action === 'openApp' && !osActions.find((a) => a.action === 'openApp')) {
           // don't auto-force; buttons available
@@ -543,6 +589,7 @@ Keep replies concise.`;
         typingEl.textContent = '';
         state.busy = false;
         sendBtn.disabled = false;
+        await userNote;
         await saveChannel();
         inputEl.focus();
       }

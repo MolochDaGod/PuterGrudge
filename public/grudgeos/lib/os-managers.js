@@ -154,10 +154,11 @@
     var body = document.createElement('tbody');
     Object.keys(apps).forEach(function (id) {
       var app = apps[id];
-      if (!app || app.kind !== 'spawndoor' || app.status === 'removed') return;
+      if (!app || app.status === 'removed' || app.aliasOf) return;
+      if (app.kind !== 'spawndoor' && !(app.kind === 'external' && app.category === 'games')) return;
       var row = document.createElement('tr');
       row.appendChild(el('td', '', app.name || id));
-      row.appendChild(el('td', '', app.embed || ''));
+      row.appendChild(el('td', '', app.embed || app.url || ''));
       var cell = document.createElement('td');
       var button = document.createElement('button');
       button.type = 'button';

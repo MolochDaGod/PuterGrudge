@@ -1,9 +1,9 @@
 /**
- * GrudgeOS Fleet Registry v3.2 — fleet SSOT (no Render).
+ * GrudgeOS Fleet Registry v3.3 — fleet SSOT (no Render).
  * Platforms: Vercel (this OS) · Railway (game/account API) · CF AI Hub · Puter user-pays · Grudge ID
  */
 (function (global) {
-  const VERSION = '3.2.0';
+  const VERSION = '3.3.0';
 
   /** Production fleet hosts — match grudge-fleet skill. */
   const FLEET = {
@@ -31,6 +31,19 @@
     telegramBot: 'https://grudge-agent-bot-production.up.railway.app',
     telegramHealth: '/api/os/bot-health',
     character: 'https://character.grudge-studio.com',
+    characterGame: 'https://character.grudge-studio.com/game',
+    warlordsDev: 'https://www.spawn.co/@racalvin/grudge-warlords@dev',
+    bonefield: 'https://www.spawn.co/@racalvin/grudge-warlords-bonefield',
+    heroes: 'https://client.grudge-studio.com/heroes',
+    info: 'https://info.grudge-studio.com',
+    wcs: 'https://wcs.grudge-studio.com',
+    api: 'https://api.grudge-studio.com',
+    dash: 'https://dash.grudge-studio.com',
+    fleetMap: 'https://fleet.grudge-studio.com',
+    duelyst: 'https://duelyst.grudge-studio.com',
+    grudox: 'https://grudox.grudge-studio.com',
+    dreamJunkies: 'https://dream-junkies-talk.grudge.workers.dev/play',
+    arpg: 'https://arpg-game-grudgenexus.vercel.app',
     aiHub: 'https://ai.grudge-studio.com',
     objectStore: 'https://objectstore.grudge-studio.com',
     assets: 'https://assets.grudge-studio.com',
@@ -156,6 +169,7 @@
       color: 'linear-gradient(135deg, #b8860b, #ff6b35)',
       width: 1100, height: 720, kind: 'spawndoor', content: 'spawndoor',
       embed: FLEET.spawnDoors.warlords, play: 'https://www.spawn.co/@racalvin/grudge-warlords/play',
+      dev: FLEET.warlordsDev, home: FLEET.warlords,
       status: 'live', category: 'games',
     },
     grudgesplay: {
@@ -235,12 +249,110 @@
       color: 'linear-gradient(135deg, #b8860b, #8b5cf6)',
       width: 400, height: 200, kind: 'external', url: FLEET.character, status: 'live', category: 'fleet',
     },
+    warlordsclient: {
+      id: 'warlordsclient', name: 'Warlords Client', iconPath: 'games-launcher',
+      color: 'linear-gradient(135deg, #b8860b, #e94560)',
+      width: 400, height: 200, kind: 'external', url: FLEET.warlords, status: 'live', category: 'games',
+    },
+    bonefield: {
+      id: 'bonefield', name: 'Bonefield', iconPath: 'games-launcher',
+      color: 'linear-gradient(135deg, #4b5563, #b8860b)',
+      width: 400, height: 200, kind: 'external', url: FLEET.bonefield, status: 'live', category: 'games',
+    },
+    dreamjunkies: {
+      id: 'dreamjunkies', name: 'Dream Junkies', iconPath: 'creating',
+      color: 'linear-gradient(135deg, #ff00aa, #3b82f6)',
+      width: 400, height: 200, kind: 'external', url: FLEET.dreamJunkies, status: 'live', category: 'games',
+    },
+    arpg: {
+      id: 'arpg', name: 'Grudge ARPG', iconPath: 'games-launcher',
+      color: 'linear-gradient(135deg, #ef4444, #1e1b4b)',
+      width: 400, height: 200, kind: 'external', url: FLEET.arpg, status: 'live', category: 'games',
+    },
+    duelyst: {
+      id: 'duelyst', name: 'Duelyst Codex', iconPath: 'games-launcher',
+      color: 'linear-gradient(135deg, #38bdf8, #8b5cf6)',
+      width: 400, height: 200, kind: 'external', url: FLEET.duelyst, status: 'live', category: 'games',
+    },
+    heroes: {
+      id: 'heroes', name: 'Heroes', iconPath: 'grudge-chat',
+      color: 'linear-gradient(135deg, #e0b15a, #8b5cf6)',
+      width: 400, height: 200, kind: 'external', url: FLEET.heroes, status: 'live', category: 'fleet',
+    },
+    objectinfo: {
+      id: 'objectinfo', name: 'Info / ObjectStore', iconPath: 'file-manager',
+      color: 'linear-gradient(135deg, #00f5ff, #3b82f6)',
+      width: 400, height: 200, kind: 'external', url: FLEET.info, status: 'live', category: 'fleet',
+    },
+    wcs: {
+      id: 'wcs', name: 'WCS', iconPath: 'cloud',
+      color: 'linear-gradient(135deg, #3b82f6, #00ff88)',
+      width: 400, height: 200, kind: 'external', url: FLEET.wcs, status: 'live', category: 'fleet',
+    },
+    dash: {
+      id: 'dash', name: 'Studio Dash', iconPath: 'system-monitor',
+      color: 'linear-gradient(135deg, #8b5cf6, #00f5ff)',
+      width: 400, height: 200, kind: 'external', url: FLEET.dash, status: 'live', category: 'fleet',
+    },
+    fleetmap: {
+      id: 'fleetmap', name: 'Harbor Map', iconPath: 'cloud',
+      color: 'linear-gradient(135deg, #0ea5e9, #1e3a8a)',
+      width: 400, height: 200, kind: 'external', url: FLEET.fleetMap, status: 'live', category: 'fleet',
+    },
+    grudox: {
+      id: 'grudox', name: 'Grudox', iconPath: 'deploy',
+      color: 'linear-gradient(135deg, #00ff88, #8b5cf6)',
+      width: 400, height: 200, kind: 'external', url: FLEET.grudox, status: 'live', category: 'fleet',
+    },
   };
 
   const DESKTOP_ICONS = [
     'aivm', 'grudchat', 'agentsquad', 'fleethub', 'pods', 'snapshots',
     'studio3d', 'wasmrunner', 'grudgecloud', 'aistudio', 'observer',
     'gameeditor', 'networktools', 'modelmanager', 'gamemanager', 'warlords', 'grudgesplay', 'socialplay', 'pokerplay', 'inkplay', 'nexusplay', 'freeai', 'openlauncher', 'forge', 'foundry',
+    'warlordsclient', 'bonefield', 'dreamjunkies',
+  ];
+
+  /**
+   * Latest public builds shown in Fleet Hub. Every url was checked to load (HTTP 200)
+   * before it was added. Private repos are deliberately not linked here.
+   */
+  const RECENT_BUILDS = [
+    {
+      id: 'warlords-spawn', title: 'Grudge Warlords on Spawn', updated: 'Dec 2026',
+      note: 'Combat port and the Gruda Legion AI companion NPC.',
+      url: FLEET.warlordsDev, repo: 'https://www.spawn.co/@racalvin/grudge-warlords',
+    },
+    {
+      id: 'warlords-web', title: 'Grudge Warlords (web)', updated: 'Dec 2026',
+      note: 'play.grudgewarlords.com now lands on /worlds/warlords. /home-island goes to the Spawn world.',
+      url: 'https://grudgewarlords.com/worlds/warlords', repo: 'https://github.com/MolochDaGod/Grudge-Builder',
+    },
+    {
+      id: 'bonefield', title: 'Warlords: Bonefield', updated: '',
+      note: 'Bonefield world on Spawn, linked to the same Grudge ID.',
+      url: FLEET.bonefield,
+    },
+    {
+      id: 'character-lab', title: 'Character lab', updated: 'Dec 2026',
+      note: 'Skill animation remap, weapon and tool hit capsules, debug overlay.',
+      url: FLEET.characterGame, repo: 'https://github.com/MolochDaGod/grudge-character-animator',
+    },
+    {
+      id: 'objectstore', title: 'Info and ObjectStore', updated: 'Nov 2026',
+      note: 'Public game data API and docs: weapons, materials, armor, icons.',
+      url: FLEET.info + '/docs', repo: 'https://github.com/MolochDaGod/ObjectStore',
+    },
+    {
+      id: 'duelyst', title: 'Duelyst Codex', updated: 'Dec 2026',
+      note: 'CC0 unit codex.',
+      url: FLEET.duelyst, repo: 'https://github.com/MolochDaGod/duelyst',
+    },
+    {
+      id: 'ai-hub', title: 'Gruda Legion AI Hub', updated: 'Nov 2026',
+      note: 'Fleet LLM gateway on Cloudflare.',
+      url: FLEET.aiHub, repo: 'https://github.com/MolochDaGod/grudge-ai-hub',
+    },
   ];
 
   const PURGED = ['debug-static', 'zerotier'];
@@ -281,6 +393,14 @@
       )
       .join('');
 
+    const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const builds = RECENT_BUILDS.map((b) => `
+      <li style="margin:0 0 10px;list-style:none;padding:10px 12px;border:1px solid rgba(224,177,90,0.25);border-radius:10px;background:rgba(26,26,46,0.7);min-width:0;">
+        <a href="${esc(b.url)}" target="_blank" rel="noopener noreferrer" style="color:#e0b15a;font-weight:700;text-decoration:none;overflow-wrap:anywhere;">${esc(b.title)}</a>
+        ${b.updated ? '<span style="opacity:0.55;font-size:11px;margin-left:6px;">' + esc(b.updated) + '</span>' : ''}
+        <div style="font-size:12px;opacity:0.75;overflow-wrap:anywhere;">${esc(b.note)}${b.repo ? ' <a href="' + esc(b.repo) + '" target="_blank" rel="noopener noreferrer" style="color:#00f5ff;">source</a>' : ''}</div>
+      </li>`).join('');
+
     return `
       <div style="padding:20px;font-family:system-ui,sans-serif;color:#e8e8ff;height:100%;overflow:auto;
         background:radial-gradient(ellipse at top,rgba(59,130,246,0.15),transparent 60%),#0a0a12;">
@@ -288,6 +408,9 @@
           <h2 style="margin:0 0 6px;font-size:22px;letter-spacing:0.02em;">Fleet Hub</h2>
           <p style="margin:0;opacity:0.7;font-size:13px;">GrudgeOS v${VERSION} · Vercel + Railway + Puter + AI Hub</p>
         </div>
+        <h3 style="margin:0 0 8px;font-size:16px;">Latest builds</h3>
+        <ul style="margin:0 0 20px;padding:0;">${builds}</ul>
+        <h3 style="margin:0 0 8px;font-size:16px;">Fleet</h3>
         <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr));gap:12px;margin-bottom:20px;">${cards}</div>
         <div style="font-size:12px;opacity:0.65;line-height:1.7;">
           <div><strong>OS shell</strong> → Vercel (this app · puter-monitor-ai)</div>
@@ -308,7 +431,7 @@
 
   function install() {
     global.GrudgeFleetRegistry = {
-      VERSION, FLEET, APPS, DESKTOP_ICONS, PURGED,
+      VERSION, FLEET, APPS, DESKTOP_ICONS, PURGED, RECENT_BUILDS,
       getLiveApps, openFleetApp, fleetHubHtml,
     };
     if (global.apps && typeof global.apps === 'object') {

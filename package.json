@@ -1,6 +1,6 @@
 {
   "name": "puter-monitor-ai",
-  "version": "3.2.0",
+  "version": "3.3.0",
   "description": "Puter Monitor AI — GrudgeOS WebOS (Vercel shell + Railway user API + Grudge ID + Puter)",
   "type": "module",
   "license": "MIT",

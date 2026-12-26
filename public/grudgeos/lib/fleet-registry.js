@@ -1,9 +1,9 @@
 /**
- * GrudgeOS Fleet Registry v3.3 — fleet SSOT (no Render).
+ * GrudgeOS Fleet Registry v3.4 — fleet SSOT (no Render).
  * Platforms: Vercel (this OS) · Railway (game/account API) · CF AI Hub · Puter user-pays · Grudge ID
  */
 (function (global) {
-  const VERSION = '3.3.0';
+  const VERSION = '3.4.0';
 
   /** Production fleet hosts — match grudge-fleet skill. */
   const FLEET = {
@@ -54,6 +54,46 @@
     forgePuterKv: 'grudge:forge:projects:index',
     forgePuterFs: 'Grudge/forge',
   };
+
+  /**
+   * Every game on Spawn, in one list: Fleet Hub, Game Manager and the app menu all read it. Names and lines are the
+   * games' own, from their Spawn pages. Checked 2026-12-26 with Spawn's lookup, which is the test that counts: a game's
+   * page answers HTTP 200 even when the game is gone.
+   *   curl "https://www.spawn.co/api/resolve-adventure?address=@owner/slug"   → "type":"found"
+   * app: the desktop app that already opens this game (so it isn't listed twice).
+   */
+  const SPAWN = 'https://www.spawn.co/';
+  const SPAWN_GAMES = [
+    { address: '@racalvin/grudge-warlords', name: 'Grudge Warlords', app: 'warlords', line: 'Village-building and defense RTS with third-person combat, trained crews, and island adventures across the River of Life.' },
+    { address: '@racalvin/grudge-warlords-bonefield', name: 'Grudge Warlords: Bonefield', app: 'bonefield', line: 'Top-down ARPG: pick a race and class, clear the skeleton camps, break the Sand Tyrant, sail to Sunreach.' },
+    { address: '@racalvin/grudge-lords', name: 'Grudge Lords', line: 'Break your chains, survive the wreck and build a camp together on Heroes Island.' },
+    { address: '@racalvin/reality-ink', name: 'Reality Ink', app: 'inkplay', line: 'Storm-ring platform fighting: triple jumps, ki blasts, force breaks and three boss waves.' },
+    { address: '@racalvin/armada', name: 'Armada', line: 'Ferrum Prime is dying. Climb into your mech and get it aboard the Ark before the core goes.' },
+    { address: '@racalvin/betta-warlords-abyssia', name: 'Betta Warlords: Abyssia', line: 'Swim your betta through the drowned kingdom and face the maddened Gorgon Sirens with friends.' },
+    { address: '@racalvin/sablebright', name: 'Sablebright', line: "Make yourself once. Spare who you can. The party is everyone you didn't hurt." },
+    { address: '@racalvin/thc-da-streetz', name: 'THC da Streetz', line: "Pick your crew, grow and hustle, race and fight for every corner of HomeTown's four islands." },
+    { address: '@racalvin/grudge-boarders', name: 'Grudge Boarders', line: 'Ten peaks. Ten bosses. Can you steal gold in 2,000 meters?' },
+    { address: '@racalvin/smash-game-bellfall', name: 'Smash Game: Bellfall', line: 'Three stocks. Four courts. Knock your rivals over the edge or into the great bell.' },
+    { address: '@racalvin/terrain-grudges', name: 'Terrain Grudges', line: 'A Spawn 7 world of kilometers of ground, in six biomes.' },
+    { address: '@racalvin/mass-producer', name: 'Mass Producer', line: 'Tap ore, build drills and smelters, and grow a neon factory to $10 billion.' },
+    { address: '@racalvin/budb-solver', name: 'BUDB SOLVER', line: 'Play a free PLO river, see what your decision costs, then solve your own spots.' },
+    { address: '@survival/grudges', name: 'Grudges', app: 'grudgesplay', line: 'Bind a grudge. Build a camp on poisoned Earth, recruit survivors, and hold against the Hollow Lords.' },
+    { address: '@survival/grudge-links', name: 'Grudge Links', app: 'socialplay', line: 'Golf where your 8 Grudge stats swing the club: match play, skins, a new course every round.' },
+    { address: '@survival/nexus-nemesis-season-1', name: 'Nexus Nemesis: Season 1', app: 'nexusplay', line: '102 canon cards, a gold-mosaic duel arena, booster shop, deck forge and an eight-foe PvE ladder.' },
+    { address: '@survival/nexus-nemesis-season-1-2', name: 'Nexus Nemesis: Season 1 (season-1-2)', line: "Build your twenty-card deck, beat the Challenge Gate's champions and open the Secret Vault." },
+    { address: '@survival/spawn-poker', name: 'Spawn Poker', app: 'pokerplay', line: "Racalvin's casino: poker, slots, roulette and blackjack." },
+    { address: '@survival/spawn-skate', name: 'SPAWN SKATE', line: 'Drop into Lot One on your board: flips, grabs and grinds through six Street League levels.' },
+    { address: '@survival/i-am-mmo', name: 'I AM MMO', line: 'A realm that lives without you. Factions feud, seasons turn, and every grudge is remembered.' },
+    { address: '@survival/pirate-king-cloud-tide', name: 'Pirate King: Cloud Tide', line: 'Become the Pirate King, call the cloud tide, and fell the leviathan with your dragon crew.' },
+    { address: '@survival/grudge-lock', name: 'Grudge Lock', line: 'Hold a dead dusk town against raider crews. 30 guns, 30 attachments, lean, peek, slide.' },
+    { address: '@survival/grudge-game-box-ggb', name: 'Grudge Game Box', line: 'A war room, a game store, and every Grudge mode inside: RTS Skirmish, Tower Wars, Arena and more.' },
+    { address: '@survival/helix-the-infusion', name: 'HELIX: The Infusion', line: 'Four animal test subjects. One nightmare hunting them through a stormbound jungle lab.' },
+    { address: '@survival/grudge-rush', name: 'Grudge Rush', line: 'Take one to three of your heroes through 24 campaign battles.' },
+    { address: '@survival/spawn-a-tribute', name: 'Spawn: A Tribute', line: 'A Sunday strip you walk into.' },
+    // games by other makers that the studio's agents work on
+    { address: '@delirious/project-varkath', name: 'Project Varkath', by: '@delirious', line: 'Survive Kharvoss. Hire a crew, keep them alive, and choose who gets the water.' },
+    { address: '@thebigfoot/turf-wars', name: 'Turf Wars', by: '@thebigfoot', line: 'Five crews fight for a neon city: capture diners, bars and farms, rob the bank, build your base.' },
+  ].map((g) => ({ ...g, url: SPAWN + g.address }));
 
   const APPS = {
     aivm: {
@@ -180,7 +220,8 @@
       status: 'live', category: 'games',
     },
     socialplay: {
-      id: 'socialplay', name: 'Grudge Social', iconPath: 'grudge-chat',
+      // Grudge Links is the golf game. (The app id and its door's address keep their old names, so saved desktops still work.)
+      id: 'socialplay', name: 'Grudge Links', iconPath: 'games-launcher',
       color: 'linear-gradient(135deg, #e94560, #8b5cf6)',
       width: 1100, height: 720, kind: 'spawndoor', content: 'spawndoor',
       embed: FLEET.spawnDoors.social, play: 'https://www.spawn.co/@survival/grudge-links/play',
@@ -197,7 +238,7 @@
       id: 'inkplay', name: 'Reality Ink', iconPath: 'creating',
       color: 'linear-gradient(135deg, #38bdf8, #1e3a8a)',
       width: 1100, height: 720, kind: 'spawndoor', content: 'spawndoor',
-      embed: FLEET.spawnDoors.ink, play: 'https://www.spawn.co/@racalvin/reality-ink@dev/room:main+hall?c=16rgw3b&with=uxcdkidk',
+      embed: FLEET.spawnDoors.ink, play: 'https://www.spawn.co/@racalvin/reality-ink/play', // the public game, not a build room or someone's invite
       status: 'live', category: 'games',
     },
     nexusplay: {
@@ -306,6 +347,17 @@
     },
   };
 
+  // the Spawn games with no desktop app of their own open on Spawn in a new tab
+  for (const g of SPAWN_GAMES) {
+    if (g.app) continue;
+    const id = 'spawn-' + g.address.split('/')[1];
+    APPS[id] = {
+      id, name: g.name, iconPath: 'games-launcher',
+      color: 'linear-gradient(135deg, #e0b15a, #1e1b4b)',
+      width: 400, height: 200, kind: 'external', url: g.url, status: 'live', category: 'games',
+    };
+  }
+
   const DESKTOP_ICONS = [
     'aivm', 'grudchat', 'agentsquad', 'fleethub', 'pods', 'snapshots',
     'studio3d', 'wasmrunner', 'grudgecloud', 'aistudio', 'observer',
@@ -321,7 +373,7 @@
     {
       id: 'warlords-spawn', title: 'Grudge Warlords on Spawn', updated: 'Dec 2026',
       note: 'Combat port and the Gruda Legion AI companion NPC.',
-      url: FLEET.warlordsDev, repo: 'https://www.spawn.co/@racalvin/grudge-warlords',
+      url: 'https://www.spawn.co/@racalvin/grudge-warlords',
     },
     {
       id: 'warlords-web', title: 'Grudge Warlords (web)', updated: 'Dec 2026',
@@ -401,6 +453,13 @@
         <div style="font-size:12px;opacity:0.75;overflow-wrap:anywhere;">${esc(b.note)}${b.repo ? ' <a href="' + esc(b.repo) + '" target="_blank" rel="noopener noreferrer" style="color:#00f5ff;">source</a>' : ''}</div>
       </li>`).join('');
 
+    const games = SPAWN_GAMES.map((g) => `
+      <a href="${esc(g.url)}" target="_blank" rel="noopener noreferrer" style="display:flex;flex-direction:column;gap:4px;min-width:0;
+        text-decoration:none;color:#e8e8ff;border:1px solid rgba(224,177,90,0.25);background:rgba(26,26,46,0.7);border-radius:10px;padding:10px 12px;">
+        <span style="font-weight:700;color:#e0b15a;overflow-wrap:anywhere;">${esc(g.name)}${g.by ? ' <span style="opacity:0.6;font-weight:400;font-size:11px;">by ' + esc(g.by) + '</span>' : ''}</span>
+        <span style="font-size:12px;opacity:0.75;overflow-wrap:anywhere;">${esc(g.line)}</span>
+      </a>`).join('');
+
     return `
       <div style="padding:20px;font-family:system-ui,sans-serif;color:#e8e8ff;height:100%;overflow:auto;
         background:radial-gradient(ellipse at top,rgba(59,130,246,0.15),transparent 60%),#0a0a12;">
@@ -410,6 +469,8 @@
         </div>
         <h3 style="margin:0 0 8px;font-size:16px;">Latest builds</h3>
         <ul style="margin:0 0 20px;padding:0;">${builds}</ul>
+        <h3 style="margin:0 0 8px;font-size:16px;">Games on Spawn (${SPAWN_GAMES.length})</h3>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:10px;margin-bottom:20px;">${games}</div>
         <h3 style="margin:0 0 8px;font-size:16px;">Fleet</h3>
         <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr));gap:12px;margin-bottom:20px;">${cards}</div>
         <div style="font-size:12px;opacity:0.65;line-height:1.7;">
@@ -431,7 +492,7 @@
 
   function install() {
     global.GrudgeFleetRegistry = {
-      VERSION, FLEET, APPS, DESKTOP_ICONS, PURGED, RECENT_BUILDS,
+      VERSION, FLEET, APPS, DESKTOP_ICONS, PURGED, RECENT_BUILDS, SPAWN_GAMES,
       getLiveApps, openFleetApp, fleetHubHtml,
     };
     if (global.apps && typeof global.apps === 'object') {

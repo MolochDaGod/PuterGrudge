@@ -3,7 +3,7 @@
  * Platforms: Vercel (this OS) · Railway (game/account API) · CF AI Hub · Puter user-pays · Grudge ID
  */
 (function (global) {
-  const VERSION = '3.4.0';
+  const VERSION = '3.4.1';
 
   /** Production fleet hosts — match grudge-fleet skill. */
   const FLEET = {
@@ -90,6 +90,7 @@
     { address: '@survival/helix-the-infusion', name: 'HELIX: The Infusion', line: 'Four animal test subjects. One nightmare hunting them through a stormbound jungle lab.' },
     { address: '@survival/grudge-rush', name: 'Grudge Rush', line: 'Take one to three of your heroes through 24 campaign battles.' },
     { address: '@survival/spawn-a-tribute', name: 'Spawn: A Tribute', line: 'A Sunday strip you walk into.' },
+    { address: '@molochdadev/game-2', name: 'New Game (Gould Soul)', line: 'Fall to a scarred world as a Gould Soul, forge up to four Warlords from six races, and march them against the Ash host.' },
     // games by other makers that the studio's agents work on
     { address: '@delirious/project-varkath', name: 'Project Varkath', by: '@delirious', line: 'Survive Kharvoss. Hire a crew, keep them alive, and choose who gets the water.' },
     { address: '@thebigfoot/turf-wars', name: 'Turf Wars', by: '@thebigfoot', line: 'Five crews fight for a neon city: capture diners, bars and farms, rob the bank, build your base.' },

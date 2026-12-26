@@ -49,12 +49,12 @@ let desktop = readFileSync(desktopPath, 'utf8');
 if (!desktop.includes('<base ')) {
   desktop = desktop.replace(
     /<head>/i,
-    `<head>\n  <base href="/grudgeos/">\n  <meta name="grudgeos-version" content="3.4.0" />\n  <meta name="application-name" content="Puter Monitor AI" />\n  <link rel="manifest" href="/grudgeos/manifest.json" />`,
+    `<head>\n  <base href="/grudgeos/">\n  <meta name="grudgeos-version" content="3.4.1" />\n  <meta name="application-name" content="Puter Monitor AI" />\n  <link rel="manifest" href="/grudgeos/manifest.json" />`,
   );
 } else {
   desktop = desktop.replace(
     /name="grudgeos-version" content="[0-9.]+"/,
-    'name="grudgeos-version" content="3.4.0"',
+    'name="grudgeos-version" content="3.4.1"',
   );
 }
 
@@ -199,7 +199,7 @@ writeFileSync(join(puterAppDir, 'index.html'), puterShell);
 const health = {
   status: 'healthy',
   service: 'puter-monitor-ai',
-  version: '3.4.0',
+  version: '3.4.1',
   os: 'GrudgeOS',
   mode: 'vercel-shell+railway-api',
   builtAt: new Date().toISOString(),

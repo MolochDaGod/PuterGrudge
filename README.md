@@ -9,7 +9,7 @@ GrudgeOS is the Grudge Studio WebOS: a desktop in the browser where agents show 
 | Path | What it is |
 | --- | --- |
 | `public/grudgeos/desktop.html` | The desktop shell (served at `/` and `/grudgeos/`) |
-| `public/grudgeos/lib/fleet-registry.js` | Fleet registry: every app, host, desktop icon and the **Latest builds** list |
+| `public/grudgeos/lib/fleet-registry.js` | Fleet registry: every app, host, desktop icon and the **Latest builds** and **Games on Spawn** lists |
 | `public/grudgeos/lib/production-ssot.js` | Production hosts and base models |
 | `public/grudgeos/lib/os-managers.js` | Model Manager and Game Manager windows |
 | `scripts/build-production.mjs` | Builds `dist/edge` for Vercel (manifest, health JSON, Puter app shell) |
@@ -34,11 +34,25 @@ Everything the desktop shows comes from `fleet-registry.js`.
 2. Add an entry to `APPS`. Use `kind: 'external'` for a site that opens in a new tab, `kind: 'spawndoor'` for a Spawn world. Use an `iconPath` that exists in `public/grudgeos/assets/icons/generated/`. Category `fleet` shows in Fleet Hub. Category `games` shows in Game Manager.
 3. Add the id to `DESKTOP_ICONS` if it should have a desktop icon.
 4. Add a `RECENT_BUILDS` entry to feature it in Fleet Hub under **Latest builds**.
-5. Curl every URL and confirm it loads before you commit. Do not link private repos.
+5. Check every URL before you commit, and do not link private repos. For a Spawn game, an HTTP 200 proves nothing: the page answers 200 for games that are gone. Ask Spawn's lookup, which must say `"type":"found"`:
 
-## What is in v3.3.0
+   ```bash
+   curl "https://www.spawn.co/api/resolve-adventure?address=@survival/grudges"
+   ```
 
-- **Games:** Warlords (Spawn door, web client at grudgewarlords.com), Warlords Bonefield, Dream Junkies, Grudge ARPG, Duelyst Codex, Grudges, Grudge Social, Spawn Poker, Reality Ink, Nexus Nemesis.
+### Adding a Spawn game
+
+Add one line to `SPAWN_GAMES` in `fleet-registry.js`: its address, name and a line about it, as its Spawn page has them. It then shows in Fleet Hub, Game Manager and the app menu. Link the game's public address, never a build room (`@dev`) or a room link with `?c=` or `with=` in it: those carry someone's invite.
+
+## What is in v3.4.0
+
+- **Games on Spawn** in Fleet Hub: all 28, from one list. 26 are the studio's (@racalvin and @survival); Project Varkath (@delirious) and Turf Wars (@thebigfoot) are other makers' games that our agents work on.
+- **Links put right:** Reality Ink opened a build room through a personal invite link; it opens the public game now. "Warlords on Spawn" goes to the public game, not its build room.
+- **Grudge Links** is named for what it is, the golf game. It was listed as "Grudge Social".
+
+Since v3.3.0:
+
+- **Other games:** Warlords web client (grudgewarlords.com), Dream Junkies, Grudge ARPG, Duelyst Codex.
 - **Fleet:** Forge, Open, Grudge ID, AI Hub, Foundry (character lab), Heroes, Info / ObjectStore, WCS, Studio Dash, Harbor Map, Grudox.
 - **Latest builds** section in Fleet Hub, linked to live pages and public source repos.
 

@@ -49,12 +49,12 @@ let desktop = readFileSync(desktopPath, 'utf8');
 if (!desktop.includes('<base ')) {
   desktop = desktop.replace(
     /<head>/i,
-    `<head>\n  <base href="/grudgeos/">\n  <meta name="grudgeos-version" content="3.3.0" />\n  <meta name="application-name" content="Puter Monitor AI" />\n  <link rel="manifest" href="/grudgeos/manifest.json" />`,
+    `<head>\n  <base href="/grudgeos/">\n  <meta name="grudgeos-version" content="3.4.0" />\n  <meta name="application-name" content="Puter Monitor AI" />\n  <link rel="manifest" href="/grudgeos/manifest.json" />`,
   );
 } else {
   desktop = desktop.replace(
     /name="grudgeos-version" content="[0-9.]+"/,
-    'name="grudgeos-version" content="3.3.0"',
+    'name="grudgeos-version" content="3.4.0"',
   );
 }
 
@@ -156,7 +156,7 @@ const manifest = {
     { name: 'Warlords', url: 'https://grudgewarlords.com', description: 'Play Warlords' },
     { name: 'Forge', url: 'https://forge.grudge-studio.com', description: 'Map / scene editor' },
     { name: 'Open', url: 'https://open.grudge-studio.com', description: 'Open launcher' },
-    { name: 'Warlords on Spawn', url: 'https://www.spawn.co/@racalvin/grudge-warlords@dev', description: 'Combat port and Gruda Legion companion' },
+    { name: 'Warlords on Spawn', url: 'https://www.spawn.co/@racalvin/grudge-warlords', description: 'Combat port and Gruda Legion companion' },
     { name: 'Character lab', url: 'https://character.grudge-studio.com/game', description: 'Skill remap, hit capsules, debug overlay' },
     { name: 'Info', url: 'https://info.grudge-studio.com/docs', description: 'ObjectStore game data docs' },
   ],
@@ -199,7 +199,7 @@ writeFileSync(join(puterAppDir, 'index.html'), puterShell);
 const health = {
   status: 'healthy',
   service: 'puter-monitor-ai',
-  version: '3.3.0',
+  version: '3.4.0',
   os: 'GrudgeOS',
   mode: 'vercel-shell+railway-api',
   builtAt: new Date().toISOString(),
@@ -241,7 +241,7 @@ const health = {
     forge: 'https://forge.grudge-studio.com',
     character: 'https://character.grudge-studio.com',
     characterGame: 'https://character.grudge-studio.com/game',
-    warlordsSpawn: 'https://www.spawn.co/@racalvin/grudge-warlords@dev',
+    warlordsSpawn: 'https://www.spawn.co/@racalvin/grudge-warlords',
     info: 'https://info.grudge-studio.com',
     wcs: 'https://wcs.grudge-studio.com',
     api: 'https://api.grudge-studio.com',

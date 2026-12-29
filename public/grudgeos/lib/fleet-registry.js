@@ -3,7 +3,7 @@
  * Platforms: Vercel (this OS) · Railway (game/account API) · CF AI Hub · Puter user-pays · Grudge ID
  */
 (function (global) {
-  const VERSION = '3.4.1';
+  const VERSION = '3.4.2';
 
   /** Production fleet hosts — match grudge-fleet skill. */
   const FLEET = {
@@ -57,7 +57,7 @@
 
   /**
    * Every game on Spawn, in one list: Fleet Hub, Game Manager and the app menu all read it. Names and lines are the
-   * games' own, from their Spawn pages. Checked 2026-12-26 with Spawn's lookup, which is the test that counts: a game's
+   * games' own, from their Spawn pages. Checked 2026-12-28 with Spawn's lookup, which is the test that counts: a game's
    * page answers HTTP 200 even when the game is gone.
    *   curl "https://www.spawn.co/api/resolve-adventure?address=@owner/slug"   → "type":"found"
    * app: the desktop app that already opens this game (so it isn't listed twice).
@@ -88,6 +88,7 @@
     { address: '@survival/grudge-lock', name: 'Grudge Lock', line: 'Hold a dead dusk town against raider crews. 30 guns, 30 attachments, lean, peek, slide.' },
     { address: '@survival/grudge-game-box-ggb', name: 'Grudge Game Box', line: 'A war room, a game store, and every Grudge mode inside: RTS Skirmish, Tower Wars, Arena and more.' },
     { address: '@survival/helix-the-infusion', name: 'HELIX: The Infusion', line: 'Four animal test subjects. One nightmare hunting them through a stormbound jungle lab.' },
+    { address: '@survival/pre', name: 'Pre', line: 'Hatch in a shared 100 km² prehistoric valley and grow from hatchling to adult.' },
     { address: '@survival/grudge-rush', name: 'Grudge Rush', line: 'Take one to three of your heroes through 24 campaign battles.' },
     { address: '@survival/spawn-a-tribute', name: 'Spawn: A Tribute', line: 'A Sunday strip you walk into.' },
     { address: '@molochdadev/game-2', name: 'New Game (Gould Soul)', line: 'Fall to a scarred world as a Gould Soul, forge up to four Warlords from six races, and march them against the Ash host.' },

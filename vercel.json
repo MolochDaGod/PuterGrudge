@@ -60,6 +60,14 @@
       "destination": "https://forge.grudge-studio.com/api/free-ai/chat?provider=grudge-ai"
     },
     {
+      "source": "/api/os/spawn/find",
+      "destination": "https://www.spawn.co/api/resolve-adventure"
+    },
+    {
+      "source": "/api/os/spawn/game/:id([0-9a-f-]{36})/comments",
+      "destination": "https://www.spawn.co/api/games/:id/comments"
+    },
+    {
       "source": "/api/:path*",
       "destination": "https://puter-monitor-api-production.up.railway.app/api/:path*"
     }

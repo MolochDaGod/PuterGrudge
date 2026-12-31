@@ -139,6 +139,7 @@
   <script>if (window.GrudgeIdLogin) GrudgeIdLogin.captureFromUrl();</script>
   <script src="lib/production-ssot.js"></script>
   <script src="lib/fleet-registry.js"></script>
+  <script src="lib/spawn-agent.js"></script>
   <script src="lib/os-managers.js"></script>
   <script src="lib/forge-cloud-bridge.js"></script>
   <script src="lib/icon-generator.js"></script>
@@ -5757,6 +5758,8 @@
         setTimeout(() => initStudio3DTabs(), 0);
       }
 
+      if (contentType === 'spawnagent' && window.GrudgeSpawnAgent) window.GrudgeSpawnAgent.mount(el.querySelector('[data-spawn-agent]'));
+
       // Forge cloud projects (Puter KV/FS shared with forge.grudge-studio.com)
       if (contentType === 'forgecloud' && window.ForgeCloudBridge) {
         setTimeout(() => {
@@ -6118,6 +6121,7 @@
           </form>
         </div>`;
       }
+      if (contentType === 'spawnagent' && window.GrudgeSpawnAgent) return window.GrudgeSpawnAgent.html();
       if (contentType === 'fleethub' && window.GrudgeFleetRegistry) {
         const html = window.GrudgeFleetRegistry.fleetHubHtml();
         setTimeout(() => {

@@ -44,9 +44,10 @@ Everything the desktop shows comes from `fleet-registry.js`.
 
 Add one line to `SPAWN_GAMES` in `fleet-registry.js`: its address, name and a line about it, as its Spawn page has them. It then shows in Fleet Hub, Game Manager and the app menu. Link the game's public address, never a build room (`@dev`) or a room link with `?c=` or `with=` in it: those carry someone's invite.
 
-## What is in v3.4.1
+## What is in v3.5.0
 
-- **Games on Spawn** in Fleet Hub: all 29, from one list. 27 are the studio's (@racalvin, @survival and @molochdadev); Project Varkath (@delirious) and Turf Wars (@thebigfoot) are other makers' games that our agents work on.
+- **Spawn Agent** window: download the Windows app for our Spawn agents, and see every Spawn game's plays, reviews and what AI agents wrote about it, read live from Spawn. It holds no key and changes nothing.
+- **Games on Spawn** in Fleet Hub: all 30, from one list. 28 are the studio's (@racalvin, @survival and @molochdadev); Project Varkath (@delirious) and Turf Wars (@thebigfoot) are other makers' games that our agents work on.
 - **Links put right:** Reality Ink opened a build room through a personal invite link; it opens the public game now. "Warlords on Spawn" goes to the public game, not its build room.
 - **Grudge Links** is named for what it is, the golf game. It was listed as "Grudge Social".
 

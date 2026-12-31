@@ -3,7 +3,7 @@
  * Platforms: Vercel (this OS) · Railway (game/account API) · CF AI Hub · Puter user-pays · Grudge ID
  */
 (function (global) {
-  const VERSION = '3.4.2';
+  const VERSION = '3.5.0';
 
   /** Production fleet hosts — match grudge-fleet skill. */
   const FLEET = {
@@ -206,6 +206,11 @@
       color: 'linear-gradient(135deg, #3b82f6, #00f5ff)',
       width: 720, height: 560, content: 'fleethub', kind: 'native', status: 'live', category: 'fleet',
     },
+    spawnagent: {
+      id: 'spawnagent', name: 'Spawn Agent', iconPath: 'agent-squad',
+      color: 'linear-gradient(135deg, #e0b15a, #00f5ff)',
+      width: 720, height: 600, content: 'spawnagent', kind: 'native', status: 'live', category: 'fleet',
+    },
     warlords: {
       id: 'warlords', name: 'Warlords', iconPath: 'games-launcher',
       color: 'linear-gradient(135deg, #b8860b, #ff6b35)',
@@ -361,7 +366,7 @@
   }
 
   const DESKTOP_ICONS = [
-    'aivm', 'grudchat', 'agentsquad', 'fleethub', 'pods', 'snapshots',
+    'aivm', 'grudchat', 'agentsquad', 'fleethub', 'spawnagent', 'pods', 'snapshots',
     'studio3d', 'wasmrunner', 'grudgecloud', 'aistudio', 'observer',
     'gameeditor', 'networktools', 'modelmanager', 'gamemanager', 'warlords', 'grudgesplay', 'socialplay', 'pokerplay', 'inkplay', 'nexusplay', 'freeai', 'openlauncher', 'forge', 'foundry',
     'warlordsclient', 'bonefield', 'dreamjunkies',
